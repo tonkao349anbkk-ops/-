@@ -1,0 +1,499 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>แบบประเมินผลิตภัณฑ์ดับกลิ่น</title>
+<meta name="claude:search" content="Thai-language rating form for odor-eliminating spray and air freshener trials. Evaluators score 11 items from 5 to 1 across odor control, scent quality, packaging and safety, then add comments. The owner gets a summary tab with live averages per item and per section, a per-sample filter, comments and CSV export. Similar to a sensory panel or satisfaction survey.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Prompt:wght@500;600&display=swap">
+<style>
+/* layout: one centered column; tabs on top; each ตอน is its own card; summary rows are label + bar + average */
+:root{
+  --bg:#F1F5F3; --surface:#FFFFFF; --fg:#16262A; --muted:#566B6D; --line:#D3DDDA;
+  --accent:#0B7A75; --accent-fg:#FFFFFF; --accent-soft:#DCEEEB;
+  --warn:#B4531F; --warn-soft:#F8E8DD;
+  --font-display:'Prompt','IBM Plex Sans Thai','Noto Sans Thai',sans-serif;
+  --font-body:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1A1C; --surface:#162427; --fg:#E6EFEC; --muted:#9BB0AE; --line:#294043;
+    --accent:#4FC3BA; --accent-fg:#06201F; --accent-soft:#17383A;
+    --warn:#EE9A68; --warn-soft:#3A2417; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1A1C; --surface:#162427; --fg:#E6EFEC; --muted:#9BB0AE; --line:#294043;
+  --accent:#4FC3BA; --accent-fg:#06201F; --accent-soft:#17383A;
+  --warn:#EE9A68; --warn-soft:#3A2417; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--font-body); font-size:16px; line-height:1.65;
+  padding-block:1.25rem 3rem;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap{max-width:760px; margin:0 auto; display:grid; gap:1rem}
+h1,h2,h3{font-family:var(--font-display); font-weight:600; line-height:1.35; margin:0; text-wrap:balance}
+h1{font-size:1.65rem}
+h2{font-size:1.15rem}
+h3{font-size:1rem; color:var(--accent)}
+p{margin:0}
+.sub{color:var(--muted)}
+header{display:grid; gap:.35rem; padding-top:.25rem}
+nav.tabs{display:flex; gap:1.25rem; border-bottom:1px solid var(--line)}
+nav.tabs a{padding:.55rem 0; color:var(--muted); text-decoration:none; font-weight:500; border-bottom:2px solid transparent; margin-bottom:-1px}
+nav.tabs a[aria-current="page"]{color:var(--fg); border-color:var(--accent)}
+nav.tabs a:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:1.25rem; display:grid; gap:.9rem; min-width:0}
+.field{display:grid; gap:.3rem}
+label.l,.l{font-weight:500}
+.hint{font-size:.875rem; color:var(--muted)}
+input[type=text],textarea,select{
+  width:100%; font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--line);
+  border-radius:8px; padding:.6rem .75rem;
+}
+textarea{min-height:5.5rem; resize:vertical}
+input[type=text]:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent); outline-offset:1px; border-color:var(--accent)}
+.scale{display:flex; flex-wrap:wrap; gap:.25rem 1.25rem; font-size:.9rem; color:var(--muted)}
+.scale b{color:var(--fg); font-variant-numeric:tabular-nums}
+.group{display:grid; gap:0}
+.group h3{padding-top:.5rem; padding-bottom:.35rem}
+.item{display:grid; gap:.6rem; padding:.85rem .6rem; margin:0 -.6rem; border-top:1px solid var(--line); border-radius:8px}
+.item.missing{background:var(--warn-soft); border-top-color:transparent}
+.q{display:flex; gap:.6rem; min-width:0}
+.q .n{font-variant-numeric:tabular-nums; color:var(--muted); min-width:1.6rem}
+.pills{display:flex; gap:.4rem}
+.pill{position:relative; display:block}
+.pill input{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}
+.pill span{
+  display:grid; place-items:center; width:2.75rem; height:2.75rem; border-radius:50%;
+  border:1.5px solid var(--line); background:var(--surface); font-variant-numeric:tabular-nums; font-weight:500;
+}
+.pill:hover span{border-color:var(--accent)}
+.pill input:checked + span{background:var(--accent); color:var(--accent-fg); border-color:var(--accent)}
+.pill input:focus-visible + span{outline:3px solid var(--accent); outline-offset:2px}
+@media (min-width:640px){
+  .item{grid-template-columns:minmax(0,1fr) auto; align-items:center}
+}
+.btn{
+  font:inherit; font-weight:600; cursor:pointer; border-radius:8px; padding:.7rem 1.25rem;
+  border:1.5px solid var(--accent); background:var(--accent); color:var(--accent-fg);
+}
+.btn.ghost{background:transparent; color:var(--accent)}
+.btn.small{padding:.3rem .7rem; font-size:.875rem; font-weight:500}
+.btn:disabled{opacity:.55; cursor:default}
+.btn:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.actions{display:flex; flex-wrap:wrap; gap:.75rem; align-items:center}
+.status{font-size:.95rem}
+.status.err{color:var(--warn)}
+.thanks{text-align:left}
+/* summary */
+.kpis{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem}
+.kpi{display:grid; gap:.1rem}
+.kpi .v{font-family:var(--font-display); font-size:2rem; font-weight:600; line-height:1.2; font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:1rem; color:var(--muted); font-weight:500}
+.kpi .k{color:var(--muted); font-size:.9rem}
+.sec-head{display:flex; justify-content:space-between; gap:1rem; align-items:baseline; padding-top:.5rem}
+.sec-head .avg{font-variant-numeric:tabular-nums; color:var(--muted); font-size:.95rem; white-space:nowrap}
+.row{display:grid; grid-template-columns:minmax(0,1fr) 3.2rem; gap:.3rem .75rem; padding:.55rem 0; border-top:1px solid var(--line); align-items:center}
+.row .t{grid-column:1 / -1; display:flex; gap:.6rem; min-width:0}
+.row .t .n{font-variant-numeric:tabular-nums; color:var(--muted); min-width:1.6rem}
+.bar{height:.6rem; background:var(--accent-soft); border-radius:99px; overflow:hidden}
+.fill{height:100%; background:var(--accent); border-radius:99px}
+.val{font-variant-numeric:tabular-nums; font-weight:600; text-align:right}
+.row.low .fill{background:var(--warn)}
+.row.low .val{color:var(--warn)}
+@media (min-width:640px){
+  .row{grid-template-columns:minmax(0,1fr) 9rem 3.2rem}
+  .row .t{grid-column:auto}
+}
+.cols{display:grid; gap:1.25rem; grid-template-columns:minmax(0,1fr)}
+@media (min-width:640px){ .cols{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.cmts{list-style:none; margin:0; padding:0; display:grid; gap:0}
+.cmts li{padding:.7rem 0; border-top:1px solid var(--line); overflow-wrap:anywhere}
+.cmts .m{font-size:.8rem; color:var(--muted)}
+.list-row{display:flex; flex-wrap:wrap; gap:.4rem .9rem; align-items:center; padding:.6rem 0; border-top:1px solid var(--line)}
+.list-row .grow{flex:1 1 12rem; min-width:0; overflow-wrap:anywhere}
+.list-row .when{font-size:.8rem; color:var(--muted)}
+.list-row .sc{font-variant-numeric:tabular-nums; font-weight:600}
+.empty{color:var(--muted); padding:.5rem 0}
+@media (prefers-reduced-motion:no-preference){ .pill span{transition:background-color .12s, border-color .12s} }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>แบบประเมินผลิตภัณฑ์ดับกลิ่น</h1>
+    <p class="sub">ให้คะแนนแต่ละข้อตามความรู้สึกหลังทดลองใช้ ใช้เวลาประมาณ 3 นาที</p>
+  </header>
+
+  <nav class="tabs" id="tabs" hidden aria-label="เมนู">
+    <a href="#form" id="tab-form">แบบประเมิน</a>
+    <a href="#summary" id="tab-summary">สรุปผล</a>
+  </nav>
+
+  <main id="view-form" class="wrap" style="gap:1rem">
+    <form id="eval-form" class="wrap" style="gap:1rem" novalidate>
+      <section class="card">
+        <h2>ตอนที่ 1 ข้อมูลตัวอย่าง</h2>
+        <div class="field">
+          <label class="l" for="f-sample">ชื่อหรือรหัสตัวอย่าง</label>
+          <input type="text" id="f-sample" maxlength="80" autocomplete="off">
+          <span class="hint">ถ้าทดสอบหลายกลิ่น ใส่รหัสเพื่อแยกผลสรุปรายตัวอย่าง</span>
+        </div>
+        <div class="field">
+          <label class="l" for="f-rater">ชื่อผู้ประเมิน (ไม่บังคับ)</label>
+          <input type="text" id="f-rater" maxlength="80" autocomplete="off">
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>ตอนที่ 2 ผลการประเมิน</h2>
+        <div class="scale" aria-hidden="true"><span><b>5</b> = มากที่สุด</span><span><b>1</b> = น้อยที่สุด</span></div>
+        <div id="items"></div>
+      </section>
+
+      <section class="card">
+        <h2>ตอนที่ 3 ข้อเสนอแนะเพิ่มเติม</h2>
+        <div class="field">
+          <label class="l" for="f-best">กลิ่นที่ชอบที่สุด / จุดเด่น</label>
+          <textarea id="f-best" maxlength="1000"></textarea>
+        </div>
+        <div class="field">
+          <label class="l" for="f-improve">สิ่งที่ควรปรับปรุง</label>
+          <textarea id="f-improve" maxlength="1000"></textarea>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button class="btn" type="submit" id="submit">ส่งแบบประเมิน</button>
+        <span class="status" id="status" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+
+    <section class="card thanks" id="thanks" hidden>
+      <h2>ขอบคุณที่ส่งแบบประเมิน</h2>
+      <p class="sub">คำตอบของคุณถูกบันทึกแล้ว</p>
+      <div class="actions"><button class="btn ghost" type="button" id="again">ประเมินตัวอย่างถัดไป</button></div>
+    </section>
+  </main>
+
+  <main id="view-summary" class="wrap" style="gap:1rem" hidden>
+    <section class="card">
+      <div class="field">
+        <label class="l" for="s-sample">ตัวอย่าง</label>
+        <select id="s-sample"><option value="">ทุกตัวอย่าง</option></select>
+      </div>
+      <p class="hint" id="s-note" hidden>ยังเชื่อมต่อข้อมูลไม่ได้ ตัวเลขด้านล่างอาจไม่เป็นปัจจุบัน</p>
+      <div class="kpis">
+        <div class="kpi"><span class="v" id="k-n">0</span><span class="k">จำนวนผู้ประเมิน</span></div>
+        <div class="kpi"><span class="v"><span id="k-avg">–</span> <small>/ 5</small></span><span class="k">คะแนนเฉลี่ยรวม</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>คะแนนเฉลี่ยรายข้อ</h2>
+      <p class="hint">สีส้มคือ 3 ข้อที่ได้คะแนนต่ำที่สุด</p>
+      <div id="s-items"></div>
+    </section>
+
+    <section class="card">
+      <h2>ข้อเสนอแนะ</h2>
+      <div class="cols">
+        <div><h3>กลิ่นที่ชอบที่สุด / จุดเด่น</h3><ul class="cmts" id="s-best"></ul></div>
+        <div><h3>สิ่งที่ควรปรับปรุง</h3><ul class="cmts" id="s-improve"></ul></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>รายการที่ส่งมา</h2>
+      <div id="s-list"></div>
+      <div class="actions"><button class="btn ghost" type="button" id="csv" hidden>ดาวน์โหลดข้อมูลทั้งหมด (CSV)</button></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  var SECTIONS = [
+    {t:"ด้านประสิทธิภาพการดับกลิ่น", items:[
+      "ลดหรือกลบกลิ่นไม่พึงประสงค์ได้ชัดเจนตั้งแต่ครั้งแรกที่ใช้",
+      "ไม่เกิดการตีกันของกลิ่น (กลิ่นไม่เพี้ยนหรือฉุนหลังฉีด)",
+      "ความยาวนานของการคุมกลิ่น/ความหอมหลังใช้งาน"]},
+    {t:"ด้านคุณภาพกลิ่น", items:[
+      "ความน่าพึงพอใจของกลิ่นโดยรวม",
+      "ความละมุน ไม่แสบจมูก หรือไม่ทำให้เวียนศีรษะ",
+      "ความเหมาะสมของกลิ่นกับพื้นที่/การใช้งาน"]},
+    {t:"ด้านการใช้งานและบรรจุภัณฑ์", items:[
+      "หัวฉีดกระจายละอองสม่ำเสมอ ใช้งานสะดวก",
+      "ความสวยงามและข้อมูลฉลากบนบรรจุภัณฑ์",
+      "ไม่ทิ้งคราบเหนียวหรือรอยด่างบนพื้นผิว/เนื้อผ้า"]},
+    {t:"ด้านความปลอดภัยและความคุ้มค่า", items:[
+      "ไม่เกิดอาการระคายเคือง (กรณีใช้กับผิวหรือพื้นที่ใกล้ตัว)",
+      "ความคุ้มค่าเมื่อเทียบกับราคาที่คาดหวัง"]}
+  ];
+  var ITEMS = [];
+  SECTIONS.forEach(function(s, si){ s.items.forEach(function(t){ ITEMS.push({s:si, t:t}); }); });
+
+  function h(tag, props){
+    var e = document.createElement(tag);
+    var p = props || {};
+    for (var k in p){
+      var v = p[k];
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else if (k.indexOf("on") === 0) e.addEventListener(k.slice(2), v);
+      else if (v === true) e.setAttribute(k, "");
+      else if (v !== false && v != null) e.setAttribute(k, v);
+    }
+    for (var i = 2; i < arguments.length; i++){
+      var c = arguments[i];
+      if (c == null) continue;
+      if (Array.isArray(c)) c.forEach(function(x){ if (x != null) e.append(x.nodeType ? x : document.createTextNode(x)); });
+      else e.append(c.nodeType ? c : document.createTextNode(c));
+    }
+    return e;
+  }
+  function $(id){ return document.getElementById(id); }
+  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function fmtDate(iso){
+    try { return new Date(iso).toLocaleString("th-TH", {day:"numeric", month:"short", year:"2-digit", hour:"2-digit", minute:"2-digit"}); }
+    catch(e){ return ""; }
+  }
+  function avg(a){ return a.length ? a.reduce(function(x,y){ return x+y; }, 0) / a.length : null; }
+  function f2(n){ return n == null ? "–" : n.toFixed(2); }
+
+  /* ---------- form ---------- */
+  var itemsHost = $("items");
+  var itemEls = [];
+  SECTIONS.forEach(function(sec, si){
+    var g = h("div", {class:"group"}, h("h3", {text:sec.t}));
+    ITEMS.forEach(function(it, i){
+      if (it.s !== si) return;
+      var lid = "q" + i + "-label";
+      var pills = h("div", {class:"pills"});
+      [5,4,3,2,1].forEach(function(v){
+        pills.append(h("label", {class:"pill"},
+          h("input", {type:"radio", name:"q"+i, value:String(v), id:"q"+i+"-"+v, "aria-label":v+" คะแนน", onchange:function(){ itemEls[i].classList.remove("missing"); }}),
+          h("span", {text:String(v)})));
+      });
+      var el = h("div", {class:"item", role:"radiogroup", "aria-labelledby":lid},
+        h("div", {class:"q"}, h("span", {class:"n", text:(i+1)+"."}), h("span", {id:lid, text:it.t})),
+        pills);
+      itemEls[i] = el;
+      g.append(el);
+    });
+    itemsHost.append(g);
+  });
+
+  var form = $("eval-form"), statusEl = $("status"), submitBtn = $("submit");
+  var db = null, isEditor = false, dbChecked = false;
+
+  function setStatus(msg, err){ statusEl.textContent = msg || ""; statusEl.className = "status" + (err ? " err" : ""); }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var scores = [], missing = [];
+    ITEMS.forEach(function(_, i){
+      var c = form.querySelector('input[name="q'+i+'"]:checked');
+      if (c) scores.push(Number(c.value)); else { scores.push(null); missing.push(i); }
+      itemEls[i].classList.toggle("missing", !c);
+    });
+    if (missing.length){
+      setStatus("ยังไม่ได้ให้คะแนนข้อ " + missing.map(function(i){ return i+1; }).join(", "), true);
+      itemEls[missing[0]].scrollIntoView({block:"center", behavior: reduced ? "auto" : "smooth"});
+      return;
+    }
+    if (!db){
+      setStatus(dbChecked ? "มุมมองนี้บันทึกคำตอบไม่ได้ กรุณาเปิดลิงก์ในเบราว์เซอร์และลงชื่อเข้าใช้" : "กำลังเตรียมระบบบันทึก ลองกดส่งอีกครั้ง", true);
+      return;
+    }
+    var doc = {
+      createdAt: new Date().toISOString(),
+      sample: $("f-sample").value.trim(),
+      rater: $("f-rater").value.trim(),
+      scores: scores,
+      best: $("f-best").value.trim(),
+      improve: $("f-improve").value.trim()
+    };
+    submitBtn.disabled = true; setStatus("กำลังบันทึก...");
+    db.collection("responses").add(doc).then(function(){
+      setStatus("");
+      form.hidden = true; $("thanks").hidden = false;
+      window.scrollTo(0, 0);
+    }).catch(function(err){
+      var code = err && err.code;
+      if (code === "invalid_argument") setStatus("บัญชีนี้ยังไม่มีสิทธิ์ส่งแบบประเมิน เจ้าของไฟล์ต้องตั้งสิทธิ์ผู้เข้าชมเป็น Contributor", true);
+      else if (code === "quota_exceeded") setStatus("พื้นที่เก็บข้อมูลเต็ม แจ้งเจ้าของไฟล์เพื่อลบรายการเก่า", true);
+      else setStatus("บันทึกไม่สำเร็จ กรุณากดส่งอีกครั้ง", true);
+    }).then(function(){ submitBtn.disabled = false; });
+  });
+
+  $("again").addEventListener("click", function(){
+    form.querySelectorAll("input[type=radio]").forEach(function(r){ r.checked = false; });
+    $("f-sample").value = ""; $("f-best").value = ""; $("f-improve").value = "";
+    itemEls.forEach(function(el){ el.classList.remove("missing"); });
+    $("thanks").hidden = true; form.hidden = false;
+    window.scrollTo(0, 0);
+  });
+
+  /* ---------- routing ---------- */
+  function route(){
+    var wantSummary = location.hash === "#summary" && isEditor;
+    $("view-form").hidden = wantSummary;
+    $("view-summary").hidden = !wantSummary;
+    $("tab-form").setAttribute("aria-current", wantSummary ? "false" : "page");
+    $("tab-summary").setAttribute("aria-current", wantSummary ? "page" : "false");
+  }
+  window.addEventListener("hashchange", route);
+  route();
+
+  /* ---------- summary ---------- */
+  var responses = [];
+  var sampleSel = $("s-sample");
+  sampleSel.addEventListener("change", renderSummary);
+
+  function label(s){ return s || "ไม่ระบุตัวอย่าง"; }
+
+  function syncSamples(){
+    var set = {};
+    responses.forEach(function(r){ set[r.sample || ""] = 1; });
+    var keys = Object.keys(set).sort();
+    var sig = keys.join("\u0001");
+    if (sampleSel.dataset.sig === sig) return;
+    var prev = sampleSel.value;
+    sampleSel.replaceChildren(h("option", {value:"__all", text:"ทุกตัวอย่าง"}));
+    keys.forEach(function(k){ sampleSel.append(h("option", {value:"s:"+k, text:label(k)})); });
+    sampleSel.dataset.sig = sig;
+    var ok = Array.prototype.some.call(sampleSel.options, function(o){ return o.value === prev; });
+    sampleSel.value = ok ? prev : "__all";
+  }
+
+  function renderSummary(){
+    syncSamples();
+    var sel = sampleSel.value;
+    var rows = sel && sel.indexOf("s:") === 0 ? responses.filter(function(r){ return (r.sample || "") === sel.slice(2); }) : responses.slice();
+    rows.sort(function(a,b){ return String(b.createdAt).localeCompare(String(a.createdAt)); });
+
+    $("k-n").textContent = String(rows.length);
+    var all = [];
+    var perItem = ITEMS.map(function(_, i){
+      var vals = rows.map(function(r){ return r.scores && r.scores[i]; }).filter(function(v){ return typeof v === "number"; });
+      vals.forEach(function(v){ all.push(v); });
+      return vals;
+    });
+    $("k-avg").textContent = f2(avg(all));
+
+    var avgs = perItem.map(avg);
+    var present = avgs.filter(function(a){ return a != null; });
+    var lowCut = null;
+    if (present.length > 3){
+      var sorted = present.slice().sort(function(a,b){ return a-b; });
+      lowCut = sorted[2];
+      if (lowCut >= sorted[sorted.length-1]) lowCut = null;
+    }
+
+    var host = $("s-items"); host.replaceChildren();
+    if (!rows.length){
+      host.append(h("p", {class:"empty", text:"ยังไม่มีผู้ส่งแบบประเมิน เมื่อมีคนส่ง คะแนนเฉลี่ยจะแสดงที่นี่อัตโนมัติ"}));
+    } else {
+      SECTIONS.forEach(function(sec, si){
+        var secVals = [];
+        ITEMS.forEach(function(it, i){ if (it.s === si) perItem[i].forEach(function(v){ secVals.push(v); }); });
+        var g = h("div", {}, h("div", {class:"sec-head"}, h("h3", {text:sec.t}), h("span", {class:"avg", text:"เฉลี่ย " + f2(avg(secVals))})));
+        ITEMS.forEach(function(it, i){
+          if (it.s !== si) return;
+          var a = avgs[i];
+          var low = lowCut != null && a != null && a <= lowCut;
+          var dist = [5,4,3,2,1].map(function(v){ return v+": "+perItem[i].filter(function(x){ return x === v; }).length; }).join("  ");
+          g.append(h("div", {class:"row" + (low ? " low" : ""), title:dist},
+            h("div", {class:"t"}, h("span", {class:"n", text:(i+1)+"."}), h("span", {text:it.t})),
+            h("div", {class:"bar", "aria-hidden":"true"}, h("div", {class:"fill", style:"width:"+(a == null ? 0 : a/5*100)+"%"})),
+            h("span", {class:"val", text:f2(a)})));
+        });
+        host.append(g);
+      });
+    }
+
+    function comments(listId, key){
+      var ul = $(listId); ul.replaceChildren();
+      var any = false;
+      rows.forEach(function(r){
+        var t = (r[key] || "").trim();
+        if (!t) return;
+        any = true;
+        var meta = [label(r.sample), r.rater || "", fmtDate(r.createdAt)].filter(Boolean).join(" · ");
+        ul.append(h("li", {}, h("div", {text:t}), h("div", {class:"m", text:meta})));
+      });
+      if (!any) ul.append(h("li", {class:"empty", text:"ยังไม่มีข้อความ"}));
+    }
+    comments("s-best", "best");
+    comments("s-improve", "improve");
+
+    var list = $("s-list"); list.replaceChildren();
+    if (!rows.length) list.append(h("p", {class:"empty", text:"ยังไม่มีรายการ"}));
+    rows.slice(0, 50).forEach(function(r){
+      var vals = (r.scores || []).filter(function(v){ return typeof v === "number"; });
+      var del = h("button", {class:"btn ghost small", type:"button", text:"ลบ"});
+      var timer = null;
+      del.addEventListener("click", function(){
+        if (!del.dataset.armed){
+          del.dataset.armed = "1"; del.textContent = "ยืนยันลบ";
+          timer = setTimeout(function(){ delete del.dataset.armed; del.textContent = "ลบ"; }, 4000);
+          return;
+        }
+        clearTimeout(timer); del.disabled = true;
+        db.doc("responses/" + r.id).delete().catch(function(){ del.disabled = false; del.textContent = "ลบไม่สำเร็จ"; });
+      });
+      list.append(h("div", {class:"list-row"},
+        h("div", {class:"grow"}, h("div", {text:label(r.sample) + (r.rater ? " · " + r.rater : "")}), h("div", {class:"when", text:fmtDate(r.createdAt)})),
+        h("span", {class:"sc", text:f2(avg(vals))}),
+        del));
+    });
+    if (rows.length > 50) list.append(h("p", {class:"hint", text:"แสดง 50 รายการล่าสุด ข้อมูลทั้งหมดอยู่ในไฟล์ CSV"}));
+  }
+
+  function exportCsv(downloads){
+    var esc = function(v){ return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+    var head = ["เวลาที่ส่ง", "ตัวอย่าง", "ผู้ประเมิน"].concat(ITEMS.map(function(x, i){ return (i+1) + ". " + x.t; }), ["กลิ่นที่ชอบที่สุด / จุดเด่น", "สิ่งที่ควรปรับปรุง"]);
+    var lines = [head.map(esc).join(",")];
+    responses.slice().sort(function(a,b){ return String(a.createdAt).localeCompare(String(b.createdAt)); }).forEach(function(r){
+      var row = [r.createdAt, r.sample, r.rater].concat(ITEMS.map(function(_, i){ return r.scores ? r.scores[i] : ""; }), [r.best, r.improve]);
+      lines.push(row.map(esc).join(","));
+    });
+    return downloads.save({filename:"odor-evaluation-results.csv", data:"\uFEFF" + lines.join("\r\n")}).catch(function(){});
+  }
+
+  /* ---------- capabilities (light up when available) ---------- */
+  var cl = window.claude;
+  if (cl && cl.use){
+    Promise.all([cl.use("db"), cl.use("user"), cl.use("downloads")]).then(function(res){
+      db = res[0]; dbChecked = true;
+      var user = res[1], downloads = res[2];
+      return (user ? user.canEdit() : Promise.resolve(false)).then(function(ed){
+        isEditor = !!ed;
+        if (isEditor){
+          $("tabs").hidden = false;
+          route();
+          if (db){
+            var loaded = false;
+            var timer = setTimeout(function(){ if (!loaded) $("s-note").hidden = false; }, 10000);
+            db.collection("responses").onSnapshot(function(snap){
+              if (!snap.metadata.fromCache){ loaded = true; clearTimeout(timer); $("s-note").hidden = true; }
+              responses = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+              renderSummary();
+            }, function(){ clearTimeout(timer); $("s-note").hidden = false; });
+          }
+          if (downloads){
+            var b = $("csv"); b.hidden = false;
+            b.addEventListener("click", function(){ exportCsv(downloads); });
+          }
+        }
+      });
+    }).catch(function(){ dbChecked = true; });
+  } else {
+    dbChecked = true;
+  }
+  renderSummary();
+})();
+</script>
+
+</body></html>
